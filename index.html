@@ -68,6 +68,13 @@ h1,h2,h3,p,fieldset{margin:0}
 .eye{position:absolute;z-index:3;left:126px;top:159px;width:48px;height:48px;display:grid;place-items:center;color:var(--foil)}
 .eye:focus-visible{outline-color:#fff;outline-offset:-4px}
 .eye .off{display:none}.eye[aria-pressed=true] .off{display:inline}
+.cl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:2px auto 0;padding:0 12px;color:var(--soft);font-size:15px;font-weight:500}
+.cl svg{flex:none}
+.cl[data-s=ok]{color:var(--in-text)}.cl[data-s=off]{color:var(--foil);text-decoration:underline;text-underline-offset:4px}.cl[data-s=bad]{color:#ffc27a}
+.pw{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pw button{min-width:64px;font-weight:600;color:var(--foil)}
+.in-d ol{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}.in-d li{padding:3px 0}.in-d li b{color:var(--ink)}
+a.solid{text-decoration:none;color:var(--foil);border-color:#d9b56688}
 .chk{display:flex!important;align-items:center;gap:12px!important;min-height:48px;font-size:16px!important;color:var(--ink)!important;cursor:pointer}
 .chk input{width:24px;height:24px;accent-color:#d9b566;flex:none;margin:0}
 .stage{position:relative;margin-top:18px}
@@ -208,6 +215,7 @@ dialog::backdrop{background:#000c}
     </form>
   </div>
   <p class="hint">Swipe this card left for Out, right for In</p>
+  <button class="cl" id="clbtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19a5 5 0 01-.6-9.96A6.5 6.5 0 0118.9 10.6 4.3 4.3 0 0118 19z"/></svg><span id="cltext" role="status"></span></button>
   <div class="tip" id="nosave" hidden>This window can't save. Open the app from your Home Screen to keep your notes.</div>
   <div class="tip" id="install" hidden>To keep this on your iPhone, tap Share in Safari, then Add to Home Screen. Do it before you start writing.<br><button id="hideinstall">Hide this</button></div>
   <div class="tip" id="remind" hidden><span id="rtext"></span><br><button id="rgo">Email backup</button><button id="rlater">Later</button></div>
@@ -257,26 +265,57 @@ dialog::backdrop{background:#000c}
   <p class="msg" id="mmsg" role="status" hidden></p>
 </form></dialog>
 
+<dialog id="cloud" aria-labelledby="clh"><form class="in-d" id="clform" autocomplete="off">
+  <div class="x"><h2 id="clh">Cloud</h2><button type="button" id="clclose">Close</button></div>
+  <div id="clon" class="in-d" style="padding:0">
+    <p class="msg" id="clstate"></p>
+    <p>Every In and Out goes to your private cloud by itself when the internet is on. With no internet it waits on this phone and goes later.</p>
+    <button type="button" class="solid gold" id="clnow">Save to cloud now</button>
+    <button type="button" class="plain" id="cloff">Turn off on this phone</button>
+  </div>
+  <div id="clsetup" class="in-d" style="padding:0">
+    <p>Do this once. After that every In and Out is saved to your private cloud by itself.</p>
+    <ol><li>Tap <b>Get a key</b> and sign in to GitHub.</li><li>Under Repository access choose <b>Only select repositories</b>, then <b>khata-data</b>.</li><li>Tap <b>Generate token</b>, copy it, and paste it here.</li></ol>
+    <a class="plain solid" id="clget" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=khata&amp;description=Expense+app&amp;expires_in=none&amp;contents=write">Get a key</a>
+    <label>Key<input id="clkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_"></label>
+    <label>Password that locks your notes<span class="pw"><input id="clpass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100"><button type="button" id="clshow">Show</button></span></label>
+    <p>First time: make up a password of 8 or more letters. New phone: use the same one. Keep the key and the password in the Passwords app. Without the password nobody can open the cloud copy, not even you.</p>
+    <p class="err" id="clerr" role="alert" hidden></p>
+    <button class="solid gold" id="clgo">Turn on cloud</button>
+  </div>
+</form></dialog>
+
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id), KEY="khata.v1", SYM={BDT:"৳",CNY:"¥"}, OWNER="Junaed Ahmed Antor", FN="Junaed-Ahmed-Antor";
 const CUR=["BDT","CNY"], LONG={BDT:"Bangladeshi Taka",CNY:"Chinese Yuan"}, DEEP={BDT:"#0a3b2c",CNY:"#571123"};
-let mem={items:[],cur:"BDT",bk:0,snooze:0,showBal:true,hide:false}, canSave=true;
+let mem={items:[],cur:"BDT",bk:0,snooze:0,showBal:true,hide:false,gone:{}}, canSave=true;
 
 // ---------- storage ----------
 function valid(x){return x&&typeof x.id==="string"&&(x.c==="BDT"||x.c==="CNY")&&(x.t==="in"||x.t==="out")&&
   Number.isSafeInteger(x.a)&&x.a>0&&/^\d{4}-\d\d-\d\d$/.test(x.d);}
-function clean(x){return{id:x.id,c:x.c,t:x.t,a:x.a,n:String(x.n||"").slice(0,200),d:x.d,ts:Number(x.ts)||0};}
+function clean(x){return{id:x.id,c:x.c,t:x.t,a:x.a,n:String(x.n||"").slice(0,200),d:x.d,ts:Number(x.ts)||0,m:Number(x.m)||Number(x.ts)||1};}
+function cleanGone(g){const o={};if(g&&typeof g==="object")Object.keys(g).forEach(k=>{const v=Number(g[k]);if(v>0)o[k]=v;});return o;}
 function read(){
   const raw=localStorage.getItem(KEY); if(!raw)return;
-  const o=JSON.parse(raw); mem={items:(o.items||[]).filter(valid).map(clean),showBal:o.showBal!==false,hide:o.hide===true,cur:o.cur==="CNY"?"CNY":"BDT",bk:Number(o.bk)||0,snooze:Number(o.snooze)||0};
+  const o=JSON.parse(raw); mem={items:(o.items||[]).filter(valid).map(clean),showBal:o.showBal!==false,hide:o.hide===true,gone:cleanGone(o.gone),cur:o.cur==="CNY"?"CNY":"BDT",bk:Number(o.bk)||0,snooze:Number(o.snooze)||0};
 }
-function write(){try{localStorage.setItem(KEY,JSON.stringify(mem));canSave=true;}catch(e){canSave=false;}$("nosave").hidden=canSave;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem));canSave=true;}catch(e){canSave=false;}$("nosave").hidden=canSave;}
+// Every change passes through write(): it stamps what changed so two copies can be joined later.
+let snap={};
+const sig=x=>JSON.stringify([x.c,x.t,x.a,x.n,x.d]);
+function takeSnap(){snap={};mem.items.forEach(x=>snap[x.id]=sig(x));}
+function write(){
+  const now=Date.now(),seen={};let ch=false;
+  mem.items.forEach(x=>{seen[x.id]=1;if(snap[x.id]!==sig(x)){x.m=now;delete mem.gone[x.id];ch=true;}});
+  Object.keys(snap).forEach(id=>{if(!seen[id]){mem.gone[id]=now;ch=true;}});
+  takeSnap();save();if(ch)cloudSoon(1500);
+}
 try{read();}catch(e){}
-write();
+takeSnap();save();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-addEventListener("storage",e=>{if(e.key===KEY){try{read();}catch(_){}draw();}});
+addEventListener("storage",e=>{if(e.key===KEY){try{read();}catch(_){}takeSnap();draw();}});
 
 // ---------- helpers ----------
 const pad=n=>String(n).padStart(2,"0");
@@ -681,6 +720,7 @@ function lastText(){return!mem.bk?"No backup yet. Your notes are only on this ph
 function remind(){
   const first=mem.items.length?Math.min.apply(null,mem.items.map(x=>x.ts||Date.now())):Date.now(),since=mem.bk||first;
   const due=mem.items.some(x=>x.ts>mem.bk)&&Date.now()-since>7*864e5&&Date.now()>mem.snooze;
+  if(cl&&cl.last&&Date.now()-cl.last<7*864e5){$("remind").hidden=true;return;}
   $("remind").hidden=!due;if(due)$("rtext").textContent=lastText();
 }
 function backup(){
@@ -711,6 +751,109 @@ $("file").onchange=async()=>{
   }catch(e){say("mmsg","That isn't a file from this app. Pick the one that ends in .json or .txt.");}
 };
 
+// ---------- cloud: a locked file in the private GitHub repository khata-data ----------
+const API="https://api.github.com/repos/junaed9156/khata-data",FILE="/contents/data.json";
+function b64(u){let t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t);}
+function unb64(t){const b=atob(t.replace(/\s/g,"")),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+const E8=new TextEncoder(),D8=new TextDecoder();
+class Bad extends Error{constructor(k){super(k);this.k=k;}}
+const WHY={net:"No connection to the cloud right now. Your notes are safe on this phone and will go up by themselves.",key:"The key doesn't work any more. Turn the cloud off here, then turn it on with a new key.",
+  repo:"This key can't open khata-data. Make a new key and choose khata-data under Only select repositories.",write:"This key can only read. Make a new key with Contents set to Read and write.",
+  pass:"That password doesn't open your cloud copy. Use the one you made the first time.",other:"GitHub didn't accept it just now. It will try again by itself."};
+async function gh(path,token,opt){
+  try{return await fetch(API+path,Object.assign({cache:"no-store"},opt,{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}}));}
+  catch(e){throw new Bad("net");}
+}
+function check(r){if(r.ok)return;throw new Bad(r.status===401?"key":r.status===404?"repo":r.status===403?(r.headers.get("x-ratelimit-remaining")==="0"?"other":"write"):"other");}
+async function pull(token){
+  const r=await gh(FILE,token);if(r.status===404)return{sha:null,env:null};check(r);
+  let j=await r.json();const sha=j.sha;
+  if(!j.content||j.encoding!=="base64"){const q=await gh("/git/blobs/"+sha,token);check(q);j=await q.json();}
+  return{sha,env:JSON.parse(D8.decode(unb64(j.content)))};
+}
+async function derive(pass,salt){
+  const k=await crypto.subtle.importKey("raw",E8.encode(pass.normalize("NFKC")),"PBKDF2",false,["deriveBits"]);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb64(salt),iterations:600000},k,256)));
+}
+const aes=k=>crypto.subtle.importKey("raw",unb64(k),"AES-GCM",false,["encrypt","decrypt"]);
+async function lock(state,c){const iv=crypto.getRandomValues(new Uint8Array(12));
+  return{app:"khata",v:1,salt:c.salt,iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(c.key),E8.encode(JSON.stringify(state)))))};}
+async function unlock(env,key){
+  let t;try{t=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},await aes(key),unb64(env.data));}catch(e){throw new Bad("pass");}
+  const o=JSON.parse(D8.decode(t));return{items:(o.items||[]).filter(valid).map(clean),gone:cleanGone(o.gone)};
+}
+function join(a,b){ // newest version of each note wins, and a delete wins over older versions
+  const M={},gone=Object.assign({},a.gone);Object.keys(b.gone).forEach(k=>gone[k]=Math.max(gone[k]||0,b.gone[k]));
+  a.items.concat(b.items).forEach(x=>{const y=M[x.id];if(!y||x.m>y.m||(x.m===y.m&&sig(x)>sig(y)))M[x.id]=x;});
+  const items=[];Object.keys(M).forEach(k=>{if(gone[k]>=M[k].m)return;delete gone[k];items.push(M[k]);});
+  return{items,gone};
+}
+const canon=q=>JSON.stringify([q.items.map(x=>[x.id,sig(x),x.m]).sort((a,b)=>a[0]<b[0]?-1:1),Object.keys(q.gone).sort().map(k=>[k,q.gone[k]])]);
+const CK="khata.cloud";let cl=null,busy=false,again=false,clTimer=0,clBad="",dirty=false;
+try{const o=JSON.parse(localStorage.getItem(CK));if(o&&o.token&&o.key&&o.salt)cl=o;}catch(e){}
+function keep(){try{if(cl)localStorage.setItem(CK,JSON.stringify(cl));else localStorage.removeItem(CK);}catch(e){}}
+function cloudSoon(ms){if(!cl)return;dirty=true;clearTimeout(clTimer);clTimer=setTimeout(sync,ms);showCloud();}
+async function sync(){
+  if(!cl)return;if(busy){again=true;return;}
+  busy=true;again=false;clearTimeout(clTimer);showCloud();const me=cl;
+  try{
+    let done=false;
+    for(let i=0;i<5&&!done;i++){
+      const rem=await pull(me.token);let R={items:[],gone:{}};
+      if(rem.env){if(rem.env.salt!==me.salt)throw new Bad("pass");R=await unlock(rem.env,me.key);}
+      if(cl!==me)return;
+      const M=join(mem,R);
+      if(canon(M)!==canon(mem)){mem.items=M.items;mem.gone=M.gone;takeSnap();save();draw();}
+      if(rem.env&&canon(M)===canon(R)){done=true;break;}
+      const body={message:"Update",content:b64(E8.encode(JSON.stringify(await lock({items:M.items,gone:M.gone},me))))};if(rem.sha)body.sha=rem.sha;
+      const p=await gh(FILE,me.token,{method:"PUT",body:JSON.stringify(body)});
+      if(p.status===409||p.status===422){await new Promise(ok=>setTimeout(ok,400*(i+1)));continue;}
+      check(p);done=true;
+    }
+    if(!done)throw new Bad("other");
+    if(cl===me){clBad="";dirty=again;me.last=Date.now();keep();}
+  }catch(e){if(cl===me){clBad=e.k||"other";dirty=true;}}
+  finally{
+    busy=false;
+    if(cl){if(again)cloudSoon(300);else if(dirty&&(clBad==="net"||clBad==="other"))clTimer=setTimeout(sync,45000);}
+    showCloud();remind();
+  }
+}
+function showCloud(){
+  const t=cl&&cl.last?new Date(cl.last):null,when=t?(iso(t)===todayStr()?"":longDay(iso(t))+", ")+pad(t.getHours())+":"+pad(t.getMinutes()):"";
+  let st="ok",x="Saved to cloud, "+when;
+  if(!cl){st="off";x="Turn on cloud saving";}
+  else if(busy||(dirty&&!clBad)){st="busy";x="Saving to cloud";}
+  else if(clBad){st="bad";x=clBad==="net"?"No internet. Will save to cloud later":"Not saved to cloud. Tap to see why";}
+  $("clbtn").dataset.s=st;$("cltext").textContent=x;
+  $("clon").hidden=!cl;$("clsetup").hidden=!!cl;
+  $("clstate").textContent=clBad&&cl?WHY[clBad]+(when?" Last saved "+when+".":""):x+".";
+}
+$("clbtn").onclick=()=>{say("clerr","");showCloud();$("cloud").showModal();$("cloud").scrollTop=0;};
+$("clclose").onclick=()=>$("cloud").close();
+$("clshow").onclick=()=>{const p=$("clpass"),on=p.type==="password";p.type=on?"text":"password";$("clshow").textContent=on?"Hide":"Show";};
+$("clnow").onclick=()=>{clBad="";sync();};
+$("cloff").onclick=()=>{cl=null;clBad="";dirty=false;clearTimeout(clTimer);keep();showCloud();};
+$("clform").onsubmit=async e=>{
+  e.preventDefault();if(cl)return;
+  const token=$("clkey").value.trim(),pass=$("clpass").value,go=$("clgo");
+  if(!window.crypto||!crypto.subtle){say("clerr","Open the app from your Home Screen to turn this on.");return;}
+  if(!/^(github_pat_|ghp_)\w{20,}$/.test(token)){say("clerr","Paste the whole key. It starts with github_pat_");return;}
+  if(pass.length<8){say("clerr","Make the password 8 or more letters.");return;}
+  go.disabled=true;go.textContent="Checking";say("clerr","");
+  try{
+    check(await gh("",token));
+    const rem=await pull(token),salt=rem.env?rem.env.salt:b64(crypto.getRandomValues(new Uint8Array(16))),key=await derive(pass,salt);
+    if(rem.env)await unlock(rem.env,key);
+    cl={token,salt,key,last:0};clBad="";keep();$("clkey").value=$("clpass").value="";
+    await sync();
+    if(clBad&&clBad!=="net"&&clBad!=="other"){const k=clBad;cl=null;clBad="";keep();showCloud();say("clerr",WHY[k]);}
+  }catch(err){say("clerr",err.k==="net"?"No connection to GitHub. Check the internet or turn on your VPN, then try again.":err.k==="key"?"GitHub doesn't know this key. Copy it again.":WHY[err.k]||WHY.other);}
+  go.disabled=false;go.textContent="Turn on cloud";
+};
+addEventListener("online",()=>{if(cl)sync();});
+document.addEventListener("visibilitychange",()=>{if(cl&&(!document.hidden||dirty))sync();});
+
 // ---------- phone things ----------
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia("(display-mode:standalone)").matches;
 let hid=false;try{hid=localStorage.getItem("khata.hide")==="1";}catch(e){}
@@ -719,7 +862,7 @@ $("hideinstall").onclick=()=>{$("install").hidden=true;try{localStorage.setItem(
 let lastDay=todayStr();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&todayStr()!==lastDay){lastDay=todayStr();dateTouched=false;month=lastDay.slice(0,7);draw();}});
 if(navigator.serviceWorker&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-draw();
+draw();showCloud();if(cl)sync();
 })();
 </script>
 </body>

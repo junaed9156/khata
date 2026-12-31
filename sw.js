@@ -1,5 +1,5 @@
 // Keeps the app working with no internet. Raise the number after changing any file.
-const CACHE = "khata-5";
+const CACHE = "khata-6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
