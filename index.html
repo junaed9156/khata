@@ -69,7 +69,19 @@ h1,h2,h3,p,fieldset{margin:0}
 .note-card .bal{font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 .note-card:focus-visible{outline-offset:-5px;outline-color:#fff}
 
-.stage{position:relative;margin-top:18px}
+.eye{position:absolute;z-index:3;left:126px;top:159px;width:48px;height:48px;display:grid;place-items:center;color:var(--foil)}
+.eye:focus-visible{outline-color:#fff;outline-offset:-4px}
+.eye .off{display:none}.eye[aria-pressed=true] .off{display:inline}
+.bankbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--edge);border-radius:12px;font-weight:600}
+.bk{display:grid;gap:8px;padding-bottom:8px}
+.bk canvas{width:100%;height:auto;display:block;border-radius:14px}
+.bk .plain{padding:0 6px;font-size:15px}
+.bk .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk .edit{min-height:44px;color:var(--in-text);font-weight:600;font-size:15px}
+.lg{display:flex;align-items:center;gap:10px}.lg img{width:56px;height:56px;border-radius:12px;background:#fff;border:1px solid var(--rule);object-fit:contain;padding:4px}.lg .plain{flex:1}.lg .edit{min-height:44px;font-weight:600;color:var(--in-text)}
+.chk{display:flex!important;align-items:center;gap:12px!important;min-height:48px;font-size:16px!important;color:var(--ink)!important;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--in);flex:none;margin:0}
+.stage{position:relative;margin-top:14px}
 .under{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;padding:0 22px;font-weight:700;font-size:20px;opacity:0}
 .under.in{background:var(--in);color:var(--on-in);opacity:1}
 .under.out{background:var(--out);color:var(--on-out);opacity:1;justify-content:flex-end}
@@ -159,7 +171,7 @@ dialog::backdrop{background:#0009}
 .in-d{padding:20px 18px;display:grid;gap:14px}
 .in-d h2{font:400 23px/1.2 Marcellus,Georgia,serif}
 .in-d>label,.two label{display:grid;gap:4px;font-size:15px;color:var(--soft);min-width:0}
-.in-d input:not([type=radio]):not([type=file]){width:100%;min-width:0;min-height:48px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;background:var(--page);
+.in-d input:not([type=radio]):not([type=file]):not([type=checkbox]){width:100%;min-width:0;min-height:48px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;background:var(--page);
   font-size:17px;color:var(--ink);-webkit-appearance:none;appearance:none}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;min-width:0}
 .pick.three{grid-template-columns:1fr 1fr 1fr}
@@ -187,9 +199,12 @@ dialog::backdrop{background:#0009}
 
 <main class="wrap">
   <div class="stack" role="group" aria-label="Currency">
-    <button class="note-card BDT" id="c-BDT"><span class="hd"><span class="who"><span class="coin">৳</span>Bangladeshi taka</span><span class="mini"></span></span><span class="lab">Balance in BDT</span><span class="bal"></span></button>
-    <button class="note-card CNY" id="c-CNY"><span class="hd"><span class="who"><span class="coin">¥</span>Chinese yuan</span><span class="mini"></span></span><span class="lab">Balance in CNY</span><span class="bal"></span></button>
+    <button class="note-card BDT" id="c-BDT"><span class="hd"><span class="who"><span class="coin">৳</span>Bangladeshi Taka</span><span class="mini"></span></span><span class="lab">Balance in BDT</span><span class="bal"></span></button>
+    <button class="note-card CNY" id="c-CNY"><span class="hd"><span class="who"><span class="coin">¥</span>Chinese Yuan</span><span class="mini"></span></span><span class="lab">Balance in CNY</span><span class="bal"></span></button>
+    <button class="eye" id="eye" aria-label="Hide balance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="off" d="M4 20L20 4"/></svg></button>
   </div>
+
+  <button class="bankbtn" id="banks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span id="btext"></span></button>
 
   <div class="stage">
     <div class="under" id="under"></div>
@@ -240,6 +255,7 @@ dialog::backdrop{background:#0009}
     <label><input type="radio" name="p" value="all">Everything</label><label><input type="radio" name="p" value="pick">Choose dates</label></fieldset>
   <div class="two" id="range"><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label></div>
   <fieldset class="pick three"><legend>Which currency</legend><label><input type="radio" name="k" value="BDT">BDT</label><label><input type="radio" name="k" value="CNY">CNY</label><label><input type="radio" name="k" value="both">Both</label></fieldset>
+  <label class="chk"><input type="checkbox" id="showbal">Show my balance in the file</label>
   <div class="two"><button type="button" class="solid b-in" id="pdf">PDF</button><button type="button" class="solid b-in" id="xls">Excel</button></div>
   <p class="msg" id="dmsg" role="status" hidden></p>
   <button type="button" class="solid b-out" id="ready" hidden>Open the file</button>
@@ -247,26 +263,53 @@ dialog::backdrop{background:#0009}
   <h2>Backup</h2>
   <p id="blast"></p>
   <button type="button" class="solid b-out" id="mail">Email backup</button>
-  <p>Choose Mail, then send it to yourself. It attaches a PDF, an Excel file and a backup file with all your notes.</p>
+  <p>Choose Mail, then send it to yourself. It attaches a PDF, an Excel file and a backup file with all your notes and bank details. Send it only to yourself.</p>
   <button type="button" class="plain" id="load">Bring back from a backup file</button>
   <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
   <p class="msg" id="mmsg" role="status" hidden></p>
+</form></dialog>
+
+<dialog id="bank" aria-labelledby="bh"><form class="in-d" id="kform" autocomplete="off">
+  <div class="x"><h2 id="bh">Bank details</h2><button type="button" id="kclose">Close</button></div>
+  <fieldset class="pick" aria-label="Currency"><label><input type="radio" name="kc" value="BDT">BDT</label><label><input type="radio" name="kc" value="CNY">CNY</label></fieldset>
+  <div id="blist"></div>
+  <p class="msg" id="bmsg" role="status" hidden></p>
+  <button type="button" class="plain" id="badd">Add a bank</button>
+  <button type="button" class="plain" id="bload">Load from a file</button>
+  <p>These stay on this phone. They are not on the website.</p>
+</form></dialog>
+
+<dialog id="bedit" aria-labelledby="beh"><form class="in-d" id="bform" autocomplete="off">
+  <h2 id="beh">Bank</h2>
+  <fieldset class="pick" aria-label="Currency"><label><input type="radio" name="bc" value="BDT">BDT</label><label><input type="radio" name="bc" value="CNY">CNY</label></fieldset>
+  <label>Bank name<input id="b1" maxlength="60"></label>
+  <label>Account name<input id="b2" maxlength="60"></label>
+  <label>Account or card number<input id="b3" maxlength="40" inputmode="numeric"></label>
+  <label>Routing number, if there is one<input id="b4" maxlength="30" inputmode="numeric"></label>
+  <label>Branch, if there is one<input id="b5" maxlength="80"></label>
+  <div class="lg"><img id="lprev" alt="Bank logo"><button type="button" class="plain" id="lpick">Choose a logo picture</button><button type="button" class="edit" id="lclear">Remove</button><input type="file" id="lfile" accept="image/*" hidden></div>
+  <fieldset class="pick three"><legend>Card colour</legend><label><input type="radio" name="bt" value="red">Red</label><label><input type="radio" name="bt" value="green">Green</label><label><input type="radio" name="bt" value="blue">Blue</label></fieldset>
+  <p class="err" id="berr" role="alert" hidden></p>
+  <button class="solid b-in">Save</button>
+  <div class="two"><button type="button" class="plain" id="bdel">Delete</button><button type="button" class="plain" id="bcancel">Cancel</button></div>
 </form></dialog>
 
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id), KEY="khata.v1", SYM={BDT:"৳",CNY:"¥"}, OWNER="Junaed Ahmed Antor", FN="Junaed-Ahmed-Antor";
-const CUR=["BDT","CNY"], LONG={BDT:"Bangladeshi taka",CNY:"Chinese yuan"}, DEEP={BDT:"#0a3b2c",CNY:"#571123"};
-let mem={items:[],cur:"BDT",bk:0,snooze:0}, canSave=true;
+const CUR=["BDT","CNY"], LONG={BDT:"Bangladeshi Taka",CNY:"Chinese Yuan"}, DEEP={BDT:"#0a3b2c",CNY:"#571123"};
+let mem={items:[],banks:[],cur:"BDT",bk:0,snooze:0,showBal:true,hide:false}, canSave=true;
 
 // ---------- storage ----------
 function valid(x){return x&&typeof x.id==="string"&&(x.c==="BDT"||x.c==="CNY")&&(x.t==="in"||x.t==="out")&&
   Number.isSafeInteger(x.a)&&x.a>0&&/^\d{4}-\d\d-\d\d$/.test(x.d);}
 function clean(x){return{id:x.id,c:x.c,t:x.t,a:x.a,n:String(x.n||"").slice(0,200),d:x.d,ts:Number(x.ts)||0};}
+function validB(b){return b&&typeof b.id==="string"&&CUR.includes(b.c)&&typeof b.bank==="string"&&b.bank.trim()&&typeof b.no==="string"&&b.no.trim();}
+function cleanB(b){const t=(v,n)=>String(v||"").trim().slice(0,n);return{id:b.id,c:b.c,bank:t(b.bank,60),name:t(b.name,60),no:t(b.no,40),route:t(b.route,30),addr:t(b.addr,80),tone:["red","green","blue"].includes(b.tone)?b.tone:"green",logo:typeof b.logo==="string"&&b.logo.length<3e5&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(b.logo)?b.logo:""};}
 function read(){
   const raw=localStorage.getItem(KEY); if(!raw)return;
-  const o=JSON.parse(raw); mem={items:(o.items||[]).filter(valid).map(clean),cur:o.cur==="CNY"?"CNY":"BDT",bk:Number(o.bk)||0,snooze:Number(o.snooze)||0};
+  const o=JSON.parse(raw); mem={items:(o.items||[]).filter(valid).map(clean),banks:(o.banks||[]).filter(validB).map(cleanB),showBal:o.showBal!==false,hide:o.hide===true,cur:o.cur==="CNY"?"CNY":"BDT",bk:Number(o.bk)||0,snooze:Number(o.snooze)||0};
 }
 function write(){try{localStorage.setItem(KEY,JSON.stringify(mem));canSave=true;}catch(e){canSave=false;}$("nosave").hidden=canSave;}
 try{read();}catch(e){}
@@ -329,12 +372,13 @@ let month=todayStr().slice(0,7), dateTouched=false, view="notes";
 function draw(){
   const c=mem.cur, mine=mem.items.filter(x=>x.c===c), now=todayStr();
   CUR.forEach(k=>{
-    const l=mem.items.filter(x=>x.c===k),b=money(sum(l,"in")-sum(l,"out"),k),e=$("c-"+k);
+    const l=mem.items.filter(x=>x.c===k),b=mem.hide?SYM[k]+" ••••••":money(sum(l,"in")-sum(l,"out"),k),e=$("c-"+k);
     e.setAttribute("aria-pressed",k===c);
     e.querySelector(".mini").textContent=b;
     const o=e.querySelector(".bal");o.textContent=b;o.style.fontSize=b.length>16?"25px":b.length>12?"32px":"";
   });
-  $("sym").textContent=SYM[c];
+  $("eye").setAttribute("aria-pressed",mem.hide);
+  $("sym").textContent=SYM[c];$("btext").textContent="My "+c+" bank details";
   if(!dateTouched)$("date").value=now;
   $("date").max=now;
   $("today").hidden=$("date").value===now;
@@ -386,6 +430,7 @@ function compare(mine,c){
     r.append(th,el("td","",f(Y[i])),el("td","",f(T[i])),el("td","",signed(T[i]-Y[i],c)));t.append(r);});
   return t;
 }
+$("eye").onclick=()=>{mem.hide=!mem.hide;write();draw();};
 $("v-notes").onclick=()=>{view="notes";draw();};$("v-days").onclick=()=>{view="days";draw();};
 
 // ---------- toast + undo ----------
@@ -486,7 +531,7 @@ function report(c,from,to){
 }
 
 // ---------- PDF: each page is drawn, then wrapped in a PDF ----------
-function makePDF(reps,label){
+function makePDF(reps,label,hide){
   const W=1240,H=1754,S=1.5,M=90,cv=document.createElement("canvas"),g=cv.getContext("2d"),pages=[],todo=[];
   const UI='Figtree,-apple-system,"Bangla Sangam MN","Noto Sans Bengali",sans-serif',HD='Marcellus,Georgia,serif';
   const INK="#10211c",SOFT="#52625c",RULE="#d2dbd7",GRN="#0d6b4a";
@@ -511,7 +556,7 @@ function makePDF(reps,label){
       for(const ch of Array.from(w)){if(g.measureText(l+ch).width>max){out.push(l);l="";}l+=ch;}
     }
     if(l)out.push(l);return out.length?out:[""];};
-  const X={n:M+170,o:W-M-360,i:W-M-180,b:W-M};
+  const X=hide?{n:M+170,o:W-M-180,i:W-M}:{n:M+170,o:W-M-360,i:W-M-180,b:W-M};
   reps.forEach(R=>{
     const c=R.c;fresh();
     put(()=>{
@@ -521,7 +566,7 @@ function makePDF(reps,label){
       tx("Income and expense in "+LONG[c]+" ("+c+")",M,185,{size:27,col:"#fff"});tx(label,M,228,{size:25,col:"#ecdcae"});
     });
     y=370;
-    const cells=[["Balance before",money(R.open,c)],["In",money(R.in,c)],["Out",money(R.out,c)],["Difference",money(R.in-R.out,c,true)],["Balance after",money(R.close,c)]];
+    const cells=[["Balance before",money(R.open,c)],["In",money(R.in,c)],["Out",money(R.out,c)],["Difference",money(R.in-R.out,c,true)],["Balance after",money(R.close,c)]].filter(q=>!hide||q[0]==="In"||q[0]==="Out");
     put(()=>cells.forEach((q,i)=>{const w=(W-2*M)/5;tx(q[0],M+i*w,370,{size:21,col:SOFT});tx(q[1],M+i*w,412,{size:31,w:700,max:w-14});}));
     y=500;
     const table=(title,head,items)=>{
@@ -539,11 +584,11 @@ function makePDF(reps,label){
         g.fillStyle="#7d8c86";g.fillRect(cx-.75,Y+10,1.5,27);
         tx(money(D.in,c),W-M-210,Y+32,{size:23,al:"right",col:GRN,max:180});tx(money(d,c,true),W-M,Y+32,{size:23,w:700,al:"right",col:d>0?GRN:INK,max:195});
       }})));
-    table("All notes",Y=>{tx("Date",M,Y,hs);tx("Note",X.n,Y,hs);tx("Out",X.o,Y,hr);tx("In",X.i,Y,hr);tx("Balance",X.b,Y,hr);},
+    table("All notes",Y=>{tx("Date",M,Y,hs);tx("Note",X.n,Y,hs);tx("Out",X.o,Y,hr);tx("In",X.i,Y,hr);if(!hide)tx("Balance",X.b,Y,hr);},
       R.rows.map(x=>{const ls=wrap(x.n,X.o-165-X.n);return{h:16+30*ls.length,fn:Y=>{
         tx(longDay(x.d),M,Y+32,{size:23});ls.forEach((s,i)=>tx(s,X.n,Y+32+i*30,{size:23}));
         tx(money(x.a,c),x.t==="in"?X.i:X.o,Y+32,{size:23,w:600,al:"right",col:x.t==="in"?GRN:INK,max:165});
-        tx(money(x.bal,c),X.b,Y+32,{size:23,al:"right",max:170});
+        if(!hide)tx(money(x.bal,c),X.b,Y+32,{size:23,al:"right",max:170});
       }};}));
   });
   close();
@@ -581,7 +626,7 @@ function zip(files){
   const size=cd.reduce((s,u)=>s+u.length,0),k=Object.keys(files).length;
   return[...out,...cd,le([0x06054b50,4],[0,2],[0,2],[k,2],[k,2],[size,4],[at,4],[0,2])];
 }
-function makeXLSX(reps,label){
+function makeXLSX(reps,label,hide){
   const esc=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const day=s=>{const p=s.split("-").map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/864e5)+25569;};
   const S=(r,s,v)=>'<c r="'+r+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+"</t></is></c>";
@@ -592,15 +637,15 @@ function makeXLSX(reps,label){
   const files={},names=[];
   reps.forEach(R=>{
     const c=R.c,head=t=>[row(1,[S("A1",1,OWNER)],26),row(2,[S("A2",2,t+" in "+LONG[c]+" ("+c+"), "+label)])];
-    let r=head("Income and expense");r.push(row(4,["Date","Note","Out","In","Balance"].map((h,i)=>S("ABCDE"[i]+4,i>1?4:3,h))));
-    r.push(row(5,[S("A5",6,""),S("B5",6,"Balance before"),S("C5",6,""),S("D5",6,""),V("E5",7,R.open/100)]));let n=5;
+    let r=head("Income and expense");r.push(row(4,["Date","Note","Out","In","Balance"].slice(0,hide?4:5).map((h,i)=>S("ABCDE"[i]+4,i>1?4:3,h))));
+    let n=4;if(!hide){n=5;r.push(row(5,[S("A5",6,""),S("B5",6,"Balance before"),S("C5",6,""),S("D5",6,""),V("E5",7,R.open/100)]));}
     R.rows.forEach(x=>{n++;const cs=[V("A"+n,5,day(x.d)),S("B"+n,6,x.n)];cs.push(x.t==="out"?V("C"+n,7,x.a/100):S("C"+n,6,""),x.t==="in"?V("D"+n,7,x.a/100):S("D"+n,6,""));
-      cs.push(F("E"+n,7,"E"+(n-1)+"-C"+n+"+D"+n,x.bal/100));r.push(row(n,cs));});
-    const e=n+1;r.push(row(e,[S("A"+e,8,"Total"),S("B"+e,8,""),F("C"+e,9,"SUM(C5:C"+n+")",R.out/100),F("D"+e,9,"SUM(D5:D"+n+")",R.in/100),F("E"+e,9,"E"+n,R.close/100)]));
-    names.push(c+" notes");files["xl/worksheets/sheet"+names.length+".xml"]=sheet([14,44,15,15,17],r);
+      if(!hide)cs.push(F("E"+n,7,"E"+(n-1)+"-C"+n+"+D"+n,x.bal/100));r.push(row(n,cs));});
+    const e=n+1;r.push(row(e,[S("A"+e,8,"Total"),S("B"+e,8,""),F("C"+e,9,"SUM(C5:C"+n+")",R.out/100),F("D"+e,9,"SUM(D5:D"+n+")",R.in/100),hide?"":F("E"+e,9,"E"+n,R.close/100)]));
+    names.push(c+" notes");files["xl/worksheets/sheet"+names.length+".xml"]=sheet(hide?[14,44,15,15]:[14,44,15,15,17],r);
     r=head("Day by day");r.push(row(4,["Date","Out","In","Difference"].map((h,i)=>S("ABCD"[i]+4,i?4:3,h))));n=4;
     R.days.forEach(D=>{n++;r.push(row(n,[V("A"+n,5,day(D.d)),V("B"+n,7,D.out/100),V("C"+n,7,D.in/100),F("D"+n,7,"C"+n+"-B"+n,(D.in-D.out)/100)]));});
-    if(R.days.length){const q=n+1;r.push(row(q,[S("A"+q,8,"Total"),F("B"+q,9,"SUM(B5:B"+n+")",R.out/100),F("C"+q,9,"SUM(C5:C"+n+")",R.in/100),F("D"+q,9,"C"+q+"-B"+q,(R.in-R.out)/100)]));}
+    if(R.days.length){const q=n+1;r.push(row(q,[S("A"+q,8,"Total"),F("B"+q,9,"SUM(B5:B"+n+")",R.out/100),F("C"+q,9,"SUM(C5:C"+n+")",R.in/100),hide?S("D"+q,8,""):F("D"+q,9,"C"+q+"-B"+q,(R.in-R.out)/100)]));}
     names.push(c+" day by day");files["xl/worksheets/sheet"+names.length+".xml"]=sheet([16,17,17,17],r);
   });
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M="http://schemas.openxmlformats.org/spreadsheetml/2006/main",O="http://schemas.openxmlformats.org/officeDocument/2006/relationships",P="http://schemas.openxmlformats.org/package/2006/";
@@ -643,13 +688,13 @@ d.onsubmit=e=>e.preventDefault();
 function openMore(){
   say("dmsg","");say("mmsg","");$("ready").hidden=true;waiting=null;
   $("pm").textContent=toDate(month+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"});$("py").textContent="All of "+month.slice(0,4);
-  d.elements.p.value="month";d.elements.k.value=mem.cur;$("range").hidden=true;
+  d.elements.p.value="month";d.elements.k.value=mem.cur;$("range").hidden=true;$("showbal").checked=mem.showBal&&!mem.hide;
   $("from").value=month+"-01";$("to").value=todayStr();$("from").max=$("to").max=todayStr();
   $("blast").textContent=lastText();
   $("more").showModal();$("more").scrollTop=0;
 }
 $("get").onclick=openMore;$("mclose").onclick=()=>$("more").close();
-d.addEventListener("change",()=>{$("range").hidden=d.elements.p.value!=="pick";say("dmsg","");$("ready").hidden=true;waiting=null;});
+d.addEventListener("change",e=>{if(e.target===$("showbal")){mem.showBal=$("showbal").checked;write();}$("range").hidden=d.elements.p.value!=="pick";say("dmsg","");$("ready").hidden=true;waiting=null;});
 function period(){
   const p=d.elements.p.value,y=month.slice(0,4);
   if(p==="month")return{from:month+"-01",to:month+"-31",label:$("mname").textContent,tag:month};
@@ -663,7 +708,7 @@ function build(kind){
   const p=period();if(!p){say("dmsg","Pick both dates.");return;}
   const k=d.elements.k.value,reps=(k==="both"?CUR:[k]).map(c=>report(c,p.from,p.to)).filter(r=>r.rows.length);
   if(!reps.length){say("dmsg","There are no notes in these dates. Pick other dates or the other currency.");return;}
-  const name=FN+"-"+(k==="both"?"BDT-CNY":k)+"-"+p.tag,blob=kind==="pdf"?makePDF(reps,p.label):makeXLSX(reps,p.label);
+  const name=FN+"-"+(k==="both"?"BDT-CNY":k)+"-"+p.tag,blob=kind==="pdf"?makePDF(reps,p.label,!$("showbal").checked):makeXLSX(reps,p.label,!$("showbal").checked);
   say("dmsg","");
   deliver([new File([blob],name+(kind==="pdf"?".pdf":".xlsx"),{type:blob.type})],r=>say("dmsg",r==="saved"?"Downloaded.":"Done."),"dmsg");
 }
@@ -678,30 +723,133 @@ function remind(){
   $("remind").hidden=!due;if(due)$("rtext").textContent=lastText();
 }
 function backup(){
-  if(!mem.items.length){say("mmsg","There is nothing to back up yet. Add a note first.");return;}
+  if(!mem.items.length&&!mem.banks.length){say("mmsg","There is nothing to back up yet. Add a note first.");return;}
   const w=whole(),reps=CUR.map(c=>report(c,w.from,w.to)).filter(r=>r.rows.length),n=FN+"-backup-"+todayStr();
-  const js=JSON.stringify({app:"khata",items:mem.items});
+  const js=JSON.stringify({app:"khata",items:mem.items,banks:mem.banks});
   let bf=new File([js],n+".json",{type:"application/json"});
   if(navigator.canShare&&!navigator.canShare({files:[bf]}))bf=new File([js],n+".txt",{type:"text/plain"});
-  const P=makePDF(reps,w.label),X=makeXLSX(reps,w.label);
-  deliver([new File([P],n+".pdf",{type:P.type}),new File([X],n+".xlsx",{type:X.type}),bf],r=>{
+  const out=[bf];
+  if(reps.length){const P=makePDF(reps,w.label),X=makeXLSX(reps,w.label);out.unshift(new File([P],n+".pdf",{type:P.type}),new File([X],n+".xlsx",{type:X.type}));}
+  deliver(out,r=>{
     mem.bk=Date.now();write();draw();$("blast").textContent=lastText();
-    say("mmsg",r==="saved"?"Three files downloaded. Attach them to an email to yourself.":"Done. Check that the email was sent.");
+    say("mmsg",r==="saved"?"Downloaded. Attach the files to an email to yourself.":"Done. Check that the email was sent.");
   },"dmsg");
 }
 $("mail").onclick=backup;
 $("rgo").onclick=()=>{openMore();$("mail").scrollIntoView();};
 $("rlater").onclick=()=>{mem.snooze=Date.now()+2*864e5;write();draw();};
-$("load").onclick=()=>$("file").click();
+let loadMsg="mmsg";
+$("load").onclick=()=>{loadMsg="mmsg";$("file").click();};
+$("bload").onclick=()=>{loadMsg="bmsg";$("file").click();};
 $("file").onchange=async()=>{
   const fl=$("file").files[0];$("file").value="";if(!fl)return;
   try{
-    const o=JSON.parse(await fl.text());if(!Array.isArray(o.items))throw 0;
-    const have=new Set(mem.items.map(x=>x.id));let n=0;
-    o.items.filter(valid).map(clean).forEach(x=>{if(!have.has(x.id)){have.add(x.id);mem.items.push(x);n++;}});
-    write();draw();
-    say("mmsg",n?n+(n===1?" note":" notes")+" brought back.":"Everything in that backup is already here.");
-  }catch(e){say("mmsg","That isn't a backup file. Pick the one that ends in .json or .txt.");}
+    const o=JSON.parse(await fl.text());if(!Array.isArray(o.items)&&!Array.isArray(o.banks))throw 0;
+    const have=new Set(mem.items.map(x=>x.id)),key=b=>b.c+b.no.replace(/\s/g,""),hb=new Set(mem.banks.map(key));let n=0,m=0;
+    (o.items||[]).filter(valid).map(clean).forEach(x=>{if(!have.has(x.id)){have.add(x.id);mem.items.push(x);n++;}});
+    (o.banks||[]).filter(validB).map(cleanB).forEach(b=>{if(!hb.has(key(b))){hb.add(key(b));mem.banks.push(b);m++;}else if(b.logo){const old=mem.banks.find(q=>key(q)===key(b));if(!old.logo){old.logo=b.logo;m++;}}});
+    write();draw();if($("bank").open)drawBanks();
+    const w=[];if(n)w.push(n+(n===1?" note":" notes"));if(m)w.push(m+(m===1?" bank":" banks"));
+    say(loadMsg,w.length?w.join(" and ")+" added.":"Everything in that file is already here.");
+  }catch(e){say(loadMsg,"That isn't a file from this app. Pick the one that ends in .json or .txt.");}
+};
+
+// ---------- bank details ----------
+const TONE={red:["#a51d33","#701023","#38060f"],green:["#1b7355","#0c4635","#05231a"],blue:["#24599a","#143a6b","#081c38"]};
+const LOGO={};
+function getLogo(src){return new Promise(ok=>{if(!src||LOGO[src])return ok();const i=new Image();i.onload=()=>{LOGO[src]=i;ok();};i.onerror=()=>ok();i.src=src;});}
+const spaced=n=>/^\d{16,}$/.test(n)?n.replace(/(\d{4})(?=\d)/g,"$1 "):n;
+function cardCanvas(b,margin){
+  const w=1080,h=650,cv=document.createElement("canvas"),g=cv.getContext("2d"),T=TONE[b.tone],P=64;
+  cv.width=w+margin*2;cv.height=h+margin*2;
+  g.fillStyle="#eef2f1";if(margin)g.fillRect(0,0,cv.width,cv.height);
+  g.translate(margin,margin);
+  const shape=()=>{const q=44;g.beginPath();g.moveTo(q,0);g.arcTo(w,0,w,h,q);g.arcTo(w,h,0,h,q);g.arcTo(0,h,0,0,q);g.arcTo(0,0,w,0,q);g.closePath();};
+  if(margin){g.save();g.shadowColor="#0008";g.shadowBlur=40;g.shadowOffsetY=16;g.fillStyle=T[2];shape();g.fill();g.restore();}
+  g.save();shape();g.clip();
+  const bg=g.createRadialGradient(w*.88,h*.25,20,w*.88,h*.25,w*1.02);bg.addColorStop(0,T[0]);bg.addColorStop(.45,T[1]);bg.addColorStop(1,T[2]);g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.strokeStyle="#ffffff18";g.lineWidth=1.4;
+  for(let k=0;k<30;k++){g.beginPath();for(let x=0;x<=w;x+=12)g.lineTo(x,k*25-20+20*Math.sin(x/95+k*.42));g.stroke();}
+  const foil=g.createLinearGradient(w*.55,0,w,h*.7);foil.addColorStop(0,"#c79f4e");foil.addColorStop(.4,"#fff4d0");foil.addColorStop(.65,"#d2ae62");foil.addColorStop(1,"#fbeec4");
+  g.globalAlpha=.5;g.strokeStyle=foil;g.stroke(new Path2D(engrave(b.c,w-150,150,235).join("")));g.globalAlpha=1;
+  const UI='Figtree,-apple-system,"PingFang SC","Bangla Sangam MN","Noto Sans Bengali",sans-serif';
+  const t=(s,x,y,z,wt,col,max,al)=>{do g.font=wt+" "+z+"px "+UI;while(max&&g.measureText(s).width>max&&--z>16);g.fillStyle=col;g.textAlign=al||"left";g.fillText(s,x,y);};
+  t(SYM[b.c],w-150,b.c==="BDT"?202:188,b.c==="BDT"?150:112,600,foil,0,"center");
+  const im=b.logo&&LOGO[b.logo];
+  if(im){
+    const z=108;g.save();g.shadowColor="#0006";g.shadowBlur=14;g.shadowOffsetY=4;g.fillStyle="#fff";g.beginPath();
+    const q=26,X=P,Y=48;g.moveTo(X+q,Y);g.arcTo(X+z,Y,X+z,Y+z,q);g.arcTo(X+z,Y+z,X,Y+z,q);g.arcTo(X,Y+z,X,Y,q);g.arcTo(X,Y,X+z,Y,q);g.closePath();g.fill();g.restore();
+    const f=Math.min(84/im.width,84/im.height),iw=im.width*f,ih=im.height*f;g.imageSmoothingQuality="high";g.drawImage(im,X+(z-iw)/2,Y+(z-ih)/2,iw,ih);
+  }else{
+    const cg=g.createLinearGradient(P,60,P+84,144);cg.addColorStop(0,"#fdf3d2");cg.addColorStop(.55,"#cdaa5e");cg.addColorStop(1,"#f3e2b0");
+    g.fillStyle=cg;g.beginPath();g.arc(P+42,102,42,0,7);g.fill();
+    t((b.bank.match(/[^\s.,()&-]+/g)||["B"]).filter(x=>!/^(bank|plc|ltd|limited|of|the)$/i.test(x)).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase()||"B",P+42,115,36,700,"#2b2008",70,"center");
+  }
+  const tx0=P+(im?134:108);t(b.bank,tx0,119,50,700,"#fff",w-tx0-395);
+  const L="#ecdcae",foot=b.route||b.addr;let y=foot?228:262;
+  if(b.name){t("Account name",P,y,27,500,L);t(b.name,P,y+52,46,600,"#fff",w-2*P);y+=foot?116:138;}
+  t(b.c==="CNY"&&/^\d{16,19}$/.test(b.no)?"Card no.":"Account no.",P,y,27,500,L);t(spaced(b.no),P,y+82,82,700,"#fff",w-2*P);
+  if(foot){
+    g.fillStyle="#ffffff38";g.fillRect(P,470,w-2*P,1.5);let x=P;
+    if(b.route){t("Routing no.",x,522,27,500,L);t(b.route,x,574,42,600,"#fff",330);x=P+360;}
+    if(b.addr){t("Branch",x,522,27,500,L);t(b.addr,x,574,40,600,"#fff",w-P-x);}
+  }
+  g.restore();shape();g.strokeStyle="#ecdcae88";g.lineWidth=2.5;g.stroke();
+  return cv;
+}
+const bankText=b=>[b.bank,b.name&&"Account name: "+b.name,"Account no: "+b.no,b.route&&"Routing no: "+b.route,b.addr&&"Branch: "+b.addr].filter(Boolean).join("\n");
+async function copy(s,btn){
+  let ok=false;try{await navigator.clipboard.writeText(s);ok=true;}catch(e){
+    const a=el("textarea");a.value=s;a.style.cssText="position:fixed;opacity:0;font-size:16px";$("bank").append(a);a.select();try{ok=document.execCommand("copy");}catch(_){}a.remove();}
+  const old=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=ok?"Copied":"Couldn't copy";setTimeout(()=>btn.textContent=old,1800);
+}
+const kf=$("kform"),bf=$("bform");let bcur=null,logo="";
+function showLogo(){$("lprev").hidden=$("lclear").hidden=!logo;if(logo)$("lprev").src=logo;$("lpick").textContent=logo?"Change logo":"Choose a logo picture";}
+function drawBanks(){
+  const box=$("blist"),c=kf.elements.kc.value,l=mem.banks.filter(b=>b.c===c);box.textContent="";
+  if(l.some(b=>b.logo&&!LOGO[b.logo]&&!b.bad)){Promise.all(l.map(b=>getLogo(b.logo).then(()=>{if(b.logo&&!LOGO[b.logo])b.bad=true;}))).then(drawBanks);return;}
+  if(!l.length)box.append(el("p","","No "+c+" bank saved yet. Add one, or load your bank file."));
+  l.forEach(b=>{
+    const d=el("div","bk"),cv=cardCanvas(b,0),two=el("div","three");cv.setAttribute("role","img");cv.setAttribute("aria-label",bankText(b));
+    const mk=(t,cls,fn)=>{const e=el("button",cls,t);e.type="button";e.onclick=()=>fn(e);return e;};
+    const share=mk("Share as a picture","solid b-in",async()=>{
+      say("bmsg","");const u=atob(cardCanvas(b,50).toDataURL("image/png").split(",")[1]),a=new Uint8Array(u.length);for(let i=0;i<a.length;i++)a[i]=u.charCodeAt(i);
+      waiting=null;const r=await give([new File([a],b.bank.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+b.c+".png",{type:"image/png"})]);
+      say("bmsg",r==="tap"?"Tap Share as a picture once more.":r==="saved"?"Picture downloaded.":"");
+    });
+    two.append(mk("Copy all details","plain",e=>copy(bankText(b),e)),mk("Copy number only","plain",e=>copy(b.no.replace(/\s/g,""),e)));
+    d.append(cv,share,two,mk("Edit "+b.bank,"edit",()=>editBank(b)));box.append(d);
+  });
+}
+$("banks").onclick=()=>{kf.elements.kc.value=mem.cur;say("bmsg","");drawBanks();$("bank").showModal();$("bank").scrollTop=0;};
+$("kclose").onclick=()=>$("bank").close();kf.onsubmit=e=>e.preventDefault();
+kf.addEventListener("change",()=>{say("bmsg","");drawBanks();});
+function editBank(b){
+  bcur=b;$("beh").textContent=b?"Edit bank":"Add a bank";
+  bf.elements.bc.value=b?b.c:kf.elements.kc.value;bf.elements.bt.value=b?b.tone:["green","red","blue"][mem.banks.length%3];
+  ["bank","name","no","route","addr"].forEach((k,i)=>$("b"+(i+1)).value=b?b[k]:"");
+  logo=b?b.logo:"";showLogo();$("bdel").hidden=!b;$("berr").hidden=true;$("bedit").showModal();
+}
+$("lpick").onclick=()=>$("lfile").click();$("lclear").onclick=()=>{logo="";showLogo();};
+$("lfile").onchange=async()=>{
+  const fl=$("lfile").files[0];$("lfile").value="";if(!fl)return;const url=URL.createObjectURL(fl),i=new Image();
+  i.onload=()=>{const c=document.createElement("canvas"),z=240,k=Math.min(z/i.width,z/i.height),g=c.getContext("2d");c.width=c.height=z;g.fillStyle="#fff";g.fillRect(0,0,z,z);g.imageSmoothingQuality="high";
+    g.drawImage(i,(z-i.width*k)/2,(z-i.height*k)/2,i.width*k,i.height*k);logo=c.toDataURL("image/jpeg",.92);showLogo();URL.revokeObjectURL(url);say("berr","");};
+  i.onerror=()=>{URL.revokeObjectURL(url);say("berr","That picture can't be opened. Try a PNG or JPG.");};i.src=url;
+};
+$("badd").onclick=()=>editBank(null);$("bcancel").onclick=()=>$("bedit").close();
+bf.onsubmit=e=>{
+  e.preventDefault();
+  const v=cleanB({logo,id:bcur?bcur.id:uid(),c:bf.elements.bc.value,tone:bf.elements.bt.value,bank:$("b1").value,name:$("b2").value,no:$("b3").value,route:$("b4").value,addr:$("b5").value});
+  if(!validB(v)){say("berr",!v.bank?"Write the bank name.":"Write the account number.");return;}
+  if(bcur)mem.banks=mem.banks.map(b=>b.id===v.id?v:b);else mem.banks.push(v);
+  write();kf.elements.kc.value=v.c;drawBanks();$("bedit").close();
+};
+let gone=null;
+$("bdel").onclick=()=>{
+  gone=bcur;mem.banks=mem.banks.filter(b=>b.id!==gone.id);write();drawBanks();$("bedit").close();
+  const m=$("bmsg");say("bmsg",gone.bank+" deleted. ");const u=el("button","edit","Undo");u.type="button";u.style.cssText="min-height:44px;padding:0 8px;text-decoration:underline";
+  u.onclick=()=>{if(gone){mem.banks.push(gone);gone=null;write();drawBanks();say("bmsg","");}};m.append(u);
 };
 
 // ---------- phone things ----------
